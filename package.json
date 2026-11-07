@@ -1,0 +1,12 @@
+{
+  "name": "it-support-ticket-system",
+  "version": "1.0.0",
+  "description": "IT Support Ticket System - HelpDesk Dashboard with Issue Tracking and Error Reporting",
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node serve.js"
+  },
+  "keywords": ["helpdesk", "it-support", "ticket-management"],
+  "author": "",
+  "license": "MIT"
+}
