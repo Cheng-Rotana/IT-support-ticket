@@ -1,0 +1,225 @@
+<template>
+  <section class="view-section active">
+    <div class="dashboard-header" style="flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 class="page-title">{{ t('users_title') }}</h1>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+          {{ t('users_subtitle') }}
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-primary" @click="handleOpenCreateUser">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>{{ t('btn_add_user') }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Role Alert / Security Status Banner -->
+    <div class="role-alert-banner" :class="bannerClass">
+      <div style="font-size: 1.6rem;">{{ bannerIcon }}</div>
+      <div style="flex: 1;">
+        <div style="font-weight: 700; font-size: 0.95rem;">
+          {{ bannerTitle }}
+        </div>
+        <div style="font-size: 0.82rem; margin-top: 3px; line-height: 1.4;">
+          {{ bannerSubtitle }}
+        </div>
+      </div>
+    </div>
+
+    <!-- User Management Table Card -->
+    <div class="dashboard-card" style="margin-top: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+        <h3 class="card-title">{{ t('users_list_title') }}</h3>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          Total Users: <strong>{{ users.length }}</strong> &nbsp;|&nbsp;
+          Super Admins: <strong style="color: var(--primary);">{{ adminCount }}</strong>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Work Email</th>
+              <th>Department</th>
+              <th>Assigned Role</th>
+              <th>Access Level</th>
+              <th>Action Controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="user in users" :key="user.id">
+              <td>
+                <div class="agent-cell">
+                  <AvatarImg :user="user" customClass="agent-avatar" />
+                  <div>
+                    <span style="font-weight: 600; color: var(--text-main);">{{ user.name }}</span>
+                    <span v-if="user.isPrimaryAdmin" style="display: block; font-size: 0.7rem; color: #d97706; font-weight: 700;">
+                      👑 Master Authority
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td style="color: var(--text-muted);">{{ user.email }}</td>
+              <td>{{ user.department || 'Operations' }}</td>
+              <td>
+                <span class="badge" :class="`badge-role-${(user.role || 'employee').replace('_', '')}`">
+                  {{ (ROLE_CONFIG[user.role] || ROLE_CONFIG.employee).icon }}
+                  {{ (ROLE_CONFIG[user.role] || ROLE_CONFIG.employee).label }}
+                </span>
+              </td>
+              <td>
+                <span v-if="user.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()" class="badge-type-primary">
+                  Primary Super Admin
+                </span>
+                <span v-else-if="user.role === 'super_admin'" class="badge-type-promoted">
+                  Promoted Super Admin
+                </span>
+                <span v-else-if="user.role === 'specialist'" class="badge-type-standard" style="background: #f3e8ff; color: #7e22ce;">
+                  Tier 2/3 Specialist
+                </span>
+                <span v-else-if="user.role === 'service_desk'" class="badge-type-standard" style="background: #eff6ff; color: #1d4ed8;">
+                  Tier 1 Service Desk
+                </span>
+                <span v-else class="badge-type-standard">
+                  Employee (Standard)
+                </span>
+              </td>
+              <td>
+                <div v-if="currentUser && currentUser.id === user.id">
+                  <span class="badge-active-user">✓ Current Session</span>
+                </div>
+                <div v-else-if="user.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()">
+                  <span class="badge-active-user">Protected Master</span>
+                </div>
+                <div v-else-if="isSuperAdmin" style="display: flex; gap: 6px; align-items: center;">
+                  <button
+                    class="btn btn-primary btn-xs btn-promote-glow"
+                    @click="handlePromote(user)"
+                    title="Promote or assign new position"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    Promote
+                  </button>
+
+                  <button
+                    class="btn btn-outline btn-xs"
+                    @click="handleResetPassword(user)"
+                    title="Reset temporary password for user"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 2l-2 2m-1.5 1.5L10 13l-4 4-2-2 4-4 7.5-7.5z"/>
+                    </svg>
+                    Reset Pwd
+                  </button>
+
+                  <button
+                    class="btn btn-outline btn-xs text-danger"
+                    @click="deleteUser(user.id)"
+                    title="Delete User Account"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div v-else>
+                  <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">
+                    🔒 Super Admin Only
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { computed } from 'vue';
+import { useStore } from '@/composables/useStore.js';
+import { MASTER_ADMIN_EMAIL, ROLE_CONFIG } from '@/constants/roles.js';
+import AvatarImg from '@/components/common/AvatarImg.vue';
+
+const {
+  users,
+  currentUser,
+  openModal,
+  deleteUser,
+  showToast,
+  t
+} = useStore();
+
+const isSuperAdmin = computed(() => currentUser.value?.role === 'super_admin');
+const adminCount = computed(() => users.value.filter(u => u.role === 'super_admin').length);
+
+const bannerClass = computed(() => {
+  if (!currentUser.value) return 'banner-user';
+  if (isSuperAdmin.value) return 'banner-admin';
+  return 'banner-user';
+});
+
+const bannerIcon = computed(() => {
+  if (!currentUser.value) return '🔑';
+  if (isSuperAdmin.value) return '👑';
+  return '🔒';
+});
+
+const bannerTitle = computed(() => {
+  if (!currentUser.value) return 'Not Signed In (Guest Mode)';
+  if (isSuperAdmin.value) {
+    return `Super Admin Authority Active: ${currentUser.value.name} (${currentUser.value.email})`;
+  }
+  const cfg = ROLE_CONFIG[currentUser.value.role] || ROLE_CONFIG.employee;
+  return `Logged in as ${cfg.icon} ${cfg.label}: ${currentUser.value.name}`;
+});
+
+const bannerSubtitle = computed(() => {
+  if (!currentUser.value) {
+    return 'Please sign in with a Super Admin account to manage roles, promote personnel, or register staff members.';
+  }
+  if (isSuperAdmin.value) {
+    return 'You have master authority: only Super Admin can assign or change roles (Super Admin, Specialist, Service Desk, Employee) and register staff.';
+  }
+  return '⚠️ Role Management Restricted: Only authorized Super Administrators can promote, demote, or assign roles.';
+});
+
+function handleOpenCreateUser() {
+  if (!currentUser.value) {
+    showToast('Please sign in to register users.', 'error');
+    openModal('auth', { tab: 'login' });
+    return;
+  }
+  if (!isSuperAdmin.value) {
+    showToast('Only Super Admin can register internal staff members.', 'error');
+    return;
+  }
+  openModal('admin_create_user');
+}
+
+function handlePromote(user) {
+  openModal('promote', { user });
+}
+
+function handleResetPassword(user) {
+  openModal('reset_password', { user });
+}
+</script>
+
+<style scoped>
+.btn-xs {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+.btn-promote-glow {
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+}
+</style>
