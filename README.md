@@ -1,18 +1,21 @@
-# 🎧 HelpDesk — Enterprise IT Support & Ticket Management System
+# 🎧 HelpDesk — Enterprise IT Support & Ticket Management System (Vue 3)
 
-An enterprise-grade, responsive IT Support and Incident Management platform featuring **Role-Based Access Control (RBAC)**, multi-tier ticket escalation, real-time analytics, a hardware/network diagnostics testing suite, progressive vector avatar rendering, and full bilingual support (**English & Khmer ភាសាខ្មែរ**).
+An enterprise-grade, responsive IT Support and Incident Management platform rebuilt with **Vue 3 (Composition API) + Vite**, featuring **Role-Based Access Control (RBAC)**, multi-tier ticket escalation, real-time analytics, hardware/network diagnostics lab, progressive vector avatars, and bilingual support (**English & Khmer ភាសាខ្មែរ**).
 
 ---
 
 ## 🌟 Key Features
 
+* **⚡ Modern Vue 3 Architecture**: Single File Components (`.vue`), Vue 3 Composition API, reactive state management composables (`useStore.js`), and ultra-fast Vite bundler.
 * **🛡️ 4 Real-World IT Roles**: Strict separation of authority between **Super Admin**, **Specialist**, **Service Desk**, and **Employee**.
-* **⭐ Interactive Promotion & Position Assignment**: Super Admin can promote or reassign team members to any role with custom promotion notes and live audit logs.
-* **💻 Employee Computer Issue Editing**: Employees can view all tickets across the organization, but are strictly permitted to edit only the root cause/description of **Computer hardware issues**.
+* **⭐ Interactive Promotion & Position Assignment**: Super Admin can click **"Promote"** in Users & Roles to assign any team member to Specialist, Service Desk, or Super Admin with custom notes.
+* **💻 Employee Computer Issue Editing**: Employees can view all tickets across the organization, but are strictly permitted to edit the root cause of **Computer hardware issues** (`category === 'Computer'`).
 * **🎧 Direct "Contact Service Desk" Dispatch**: Instant hotline dispatch channel (`Ext. #4357`) with automated routing to Tier 1 technicians.
 * **🧪 Diagnostics & Testing Lab**: Simulates CPU thermal degradation, RAM health, gateway packet loss, DNS latency, and ERP memory leaks with one-click bug ticket creation.
-* **📱 100% Device-Safe Base64 SVG Avatars**: Immune to attribute quote escaping errors across all desktop, tablet, and mobile browsers.
-* **🌐 Network Quality Monitor**: Dynamic detection of connection speed with progressive blur-up and offline cached fallback (`HD Ready` / `Slow Connection` / `Offline Mode`).
+* **🔒 Enterprise Security & Registration**:
+  * **Zero Admin Disclosure**: Admin identity is never leaked on login or public screens.
+  * **Employee Self-Registration**: New team members can register themselves as Employees.
+  * **Working Logout**: Fully reactive session termination that clears credentials and returns to the Sign In portal.
 * **🌓 Theme & Bilingual Support**: Instant toggle between Light Mode and Dark Mode, plus full English and Khmer translations.
 
 ---
@@ -48,126 +51,132 @@ An enterprise-grade, responsive IT Support and Incident Management platform feat
 
 ---
 
-### 👑 1. Super Admin
-* **Primary Account**: `chengrathana14@gmail.com` (**Cheng Rathana**).
-* **Sole Authority**: Only the Super Admin can promote team members, demote roles, or assign new positions.
-* **Protection**: The primary Super Admin account is permanently locked from demotion or deletion to protect system integrity.
-
-### ⚙️ 2. Specialist (Tier 2 & 3 Technical Lead)
-* **Default Personnel**: **Bruce Wayne** (Hardware Support), **Sung Jinwoo** (Software Engineering).
-* **Responsibilities**: Solves complex and escalated tickets, performs in-depth root cause analysis, records verified solutions, and operates the **Diagnostics & Testing Lab**.
-
-### 🎧 3. Service Desk (Tier 1 First Responder)
-* **Default Personnel**: **Peter Parker** (Network Operations), **Harry Potter** (HelpDesk Tier 1).
-* **Responsibilities**: Monitors employee requests from the internal hotline (`Ext. #4357`), triages incident priority, reassigns agents, and provides first-contact resolutions or escalates to Specialists.
-
-### 👤 4. Employee (Standard Organization Member)
-* **Default Personnel**: **John Smith** (Operations), **Jane Doe** (Finance & Payroll).
-* **Responsibilities**: Submits support requests either directly or via **Contact Service Desk**. Has full transparency to view all tickets in the system.
-* **Specific Rule**: Cannot edit ticket status, priority, or assignee. However, if the issue is a **Computer hardware issue** (`category === 'Computer'`), the employee has permission to edit and update the **Issue Description / Root Cause** in the slide-over drawer.
-
----
-
-## 🔄 SDLC (Software Development Life Cycle) Alignment
-
-In modern software engineering, this IT Ticket Support System is the core engine of **Phase 6: Maintenance, Operations & Support**:
-
-```
-[1. Planning] ➔ [2. Architecture] ➔ [3. Development] ➔ [4. Testing] ➔ [5. Deployment]
-                                                                            │
-      ┌──────────── Phase 6: Maintenance & Operations (This Project) ◄──────┘
-      │
-      ├─► Employee / Customer encounters issue in production (e.g. ERP crash #1428)
-      ├─► Service Desk triages urgency and routes to Specialist
-      ├─► Specialist investigates memory leak / stack trace in Diagnostics Lab
-      └─► Root cause is fed directly back into Sprint Planning for Phase 1!
-```
-
----
-
-## 🚀 Getting Started
+## 🚀 Getting Started with Vue 3
 
 ### Prerequisites
-* [Node.js](https://nodejs.org/) (version 16 or newer installed).
+* [Node.js](https://nodejs.org/) (version 18 or newer installed).
 
-### Running the Project Locally
+### 1. Install Dependencies
+```bash
+npm install
+```
 
-1. Clone or open the project folder in your terminal:
-   ```bash
-   cd "d:/it ticket support"
-   ```
+### 2. Start Development Server
+```bash
+npm run dev
+```
+Open your browser and navigate to the displayed Vite URL (typically **`http://localhost:5173/`**).
 
-2. Start the local server:
-   ```bash
-   node serve.js
-   ```
+### 3. Build for Production
+```bash
+npm run build
+```
+Creates an optimized production bundle in the `dist/` directory.
 
-3. Open your browser and navigate to:
-   ```
-   http://localhost:3000/
-   ```
-
----
-
-## 🧪 Step-by-Step Feature Testing Guide
-
-### 1. Test Employee Permissions & Computer Issue Editing
-1. Click the profile avatar in the top-right corner &rarr; select **"Switch Account"**.
-2. Click **"Switch to User"** on **John Smith (👤 Employee)**.
-3. On the Dashboard table, click Ticket **`#1032: Workstation monitor flicker`** (Computer category):
-   * Notice the blue banner: `💻 Computer Hardware Issue (Cause Editable)`.
-   * The **Issue Description / Root Cause** box is unlocked and editable (`✏️ Cause Editable by Employee`).
-   * Modify the cause text and click **"Save Computer Issue Cause"** &rarr; see your update saved!
-   * Notice Status, Priority, and Assignee remain locked to prevent tampering.
-4. Next, click Ticket **`#1428: Enterprise ERP crashed`** (Software category):
-   * Notice the warning banner: `👁️ View-Only Ticket`. All fields and save buttons are disabled.
-
-### 2. Test Contact Service Desk Hotline
-1. In the top navigation header, click the **"🎧 Contact Service Desk"** button.
-2. Review the internal hotline number (`Ext. #4357`), direct support email, and location.
-3. Fill in a quick request (e.g., *"Cannot connect to conference room Wi-Fi"*), select Urgency, and click **"Send to Service Desk"**.
-4. The ticket is immediately routed to **Peter Parker** (Service Desk dispatch) and logged in Recent Activity.
-
-### 3. Test Super Admin Role Promotion Dialog
-1. Switch account back to **Cheng Rathana (`chengrathana14@gmail.com`)**.
-2. Click **"Users & Roles"** in the sidebar.
-3. In the user list, find **John Smith** or **Jane Doe** and click the vibrant **"Promote"** button.
-4. The **"Promote & Assign Position"** dialog opens:
-   * View the user's current role and department.
-   * Choose their new position: `⚙️ Specialist` or `🎧 Service Desk`.
-   * Add a promotion note (e.g. *"Completed Tier 2 Network Certification"*).
-   * Click **"Confirm Promotion"**.
-5. The table immediately updates their badge and logs the promotion in recent activity!
-6. If you switch to an Employee and try to click Promote, it displays a secure `Locked (Super Admin Only)` indicator.
-
-### 4. Test Diagnostics & Feature Lab
-1. While logged in as **Specialist** or **Super Admin**, click **"Diagnostics & Testing"** in the sidebar.
-2. Click **"Run Test"** under *Network Connectivity*, *Hardware Diagnostics*, or *Software Services*.
-3. Once the test completes and flags a simulated degradation, click **"Create Error Ticket"** to auto-populate a critical ticket into the queue.
+### 4. Preview Production Build
+```bash
+npm run preview
+```
 
 ---
 
-## 🛠️ Project Structure
+## 🔑 Default Accounts & Passwords
+
+| Role | Name | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **👑 Super Admin** | Cheng Rathana | `chengrathana14@gmail.com` | `Admin@12345` |
+| **⚙️ Specialist** | Bruce Wayne | `bruce.wayne@wayne-corp.com` | `Specialist@123` |
+| **🎧 Service Desk** | Peter Parker | `peter.parker@wayne-corp.com` | `Desk@123` |
+| **👤 Employee** | John Smith | `john.smith@wayne-corp.com` | `Employee@123` |
+
+*(Note: In accordance with enterprise security practices, demo auto-fill cards have been removed from the login screen to prevent reconnaissance. Use the credentials above or self-register).*
+
+---
+
+## 🧪 Feature Guide & How To Use
+
+### 1. Log Out
+* Click the user profile badge in the top header or click **Logout** at the bottom of the sidebar.
+* The session is immediately cleared and the **Sign in to HelpDesk** portal appears.
+
+### 2. Self-Registration (New Employees)
+* On the Sign In portal, click the **"📝 Register"** tab (or click *"Register Employee Account &rarr;"*).
+* Enter Full Name, Company Email, Department, and Password.
+* Click **Create Employee Account** &rarr; You are automatically provisioned with Employee permissions and signed in.
+
+### 3. Promote Users (Super Admin Only)
+* Sign in as Super Admin (`chengrathana14@gmail.com` / `Admin@12345`).
+* Navigate to **Users & Roles** in the sidebar.
+* Find any staff member (e.g. John Smith) and click the **"Promote"** button.
+* Select their new position:
+  * 👑 Super Admin
+  * ⚙️ Specialist
+  * 🎧 Service Desk
+  * 👤 Employee
+* Add optional promotion notes and click **Confirm Promotion**.
+
+### 4. Employee Computer Hardware Cause Editing
+* Sign in as an Employee (e.g. `john.smith@wayne-corp.com`).
+* On the Dashboard or Tickets view, click a ticket with category **Computer** (e.g. `#1032 Workstation monitor flicker`).
+* The **Issue Description & Root Cause** field is highlighted with `✏️ Editable`.
+* Update the cause text and click **Save Changes**.
+* Non-computer tickets (Software/Network) remain read-only for employees.
+
+### 5. Diagnostics Lab & Error Ticket Generation
+* Sign in as Specialist or Super Admin &rarr; go to **Diagnostics & Testing**.
+* Click **Run Network Test**, **Run Hardware Test**, or **Run Software Test**.
+* Watch the live test progress. Once complete, click **+ Generate Error Ticket** to instantly create a tracked incident.
+
+---
+
+## 🛠️ Project Structure (Vue 3 Architecture)
 
 ```
 d:/it ticket support/
-├── index.html        # Main application layout, modals, drawers & templates
-├── styles.css        # Responsive styling, color themes, badges & animations
-├── app.js            # Core application state, RBAC rules, i18n & storage engine
-├── serve.js          # Fast, zero-dependency Node.js HTTP static server
-├── package.json      # Project metadata & npm start script
-├── .gitignore        # Standard Git exclusion file
-└── README.md         # Comprehensive project documentation & architecture guide
+├── src/
+│   ├── assets/
+│   │   └── main.css                    # Global application styles & themes
+│   ├── components/
+│   │   ├── auth/
+│   │   │   └── AuthModal.vue           # Sign In & Self-Registration modal
+│   │   ├── common/
+│   │   │   ├── AvatarImg.vue           # Progressive Base64 SVG avatar component
+│   │   │   └── ToastContainer.vue      # Floating notification toasts
+│   │   ├── drawer/
+│   │   │   └── TicketDetailDrawer.vue  # Slide-over ticket drawer with RBAC cause editing
+│   │   ├── layout/
+│   │   │   ├── Header.vue              # Top header, search, theme/lang switches, user dropdown
+│   │   │   └── Sidebar.vue             # Collapsible navigation sidebar & badges
+│   │   └── modals/
+│   │       ├── ChangePasswordModal.vue # User self-service password update
+│   │       ├── ContactServiceDeskModal.vue # Hotline direct request modal
+│   │       ├── CreateTicketModal.vue   # New incident ticket creation
+│   │       ├── CreateUserModal.vue     # Super Admin staff creation
+│   │       ├── CustomizeModal.vue      # Settings & theme customization
+│   │       ├── PromoteUserModal.vue    # Super Admin role promotion modal
+│   │       └── ResetPasswordModal.vue  # Super Admin temporary password reset
+│   ├── composables/
+│   │   └── useStore.js                 # Global reactive state, RBAC rules & LocalStorage
+│   ├── constants/
+│   │   ├── i18n.js                     # English & Khmer translation dictionary
+│   │   ├── initialData.js              # Default tickets, agents, activities
+│   │   └── roles.js                    # Roles, configurations, and vector avatars
+│   ├── views/
+│   │   ├── AnalyticsView.vue           # Category & priority charts
+│   │   ├── DashboardView.vue           # Metrics, agent perf, recent tickets & activity
+│   │   ├── DiagnosticsView.vue         # Hardware, network, software testing lab
+│   │   ├── ReportsView.vue             # Incident logs, SLA compliance, CSV export, Print
+│   │   ├── TeamView.vue                # Specialist workload & CSV export
+│   │   ├── TicketsView.vue             # Full ticket table, category/status/priority filters
+│   │   └── UsersView.vue               # User directory, access level audit, promotion actions
+│   ├── App.vue                         # Root Vue component orchestrating layout & views
+│   └── main.js                         # Application entry point
+├── index.html                          # Vite HTML entry point
+├── package.json                        # Dependencies (Vue 3, Vite, @vitejs/plugin-vue)
+├── vite.config.js                      # Vite configuration with '@' alias
+└── README.md                           # Documentation & user guide
 ```
 
 ---
 
-## 🔐 Security & Access Guarantee
-
-* **Primary Admin Email**: `chengrathana14@gmail.com` is hardcoded as the immutable Primary Super Admin. Even if local storage is cleared or tampered with, system initialization automatically restores this master account with full authority.
-* **Role Demotion Protection**: The primary Super Admin account cannot be deleted or demoted by any user.
-* **Sanitized DOM Insertion**: All user-generated text inputs (tickets, titles, reasons, descriptions) pass through `escapeHtml()` sanitization before rendering.
-
----
-
-**Developed with ❤️ for IT Operations & Service Excellence.**
+**Built with Vue 3 for modern, secure IT Operations & Service Desk teams.**

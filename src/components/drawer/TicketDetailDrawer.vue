@@ -65,11 +65,25 @@
             v-model="formAssignedTo"
             :disabled="!canEditStatusAndPriority"
           >
-            <option value="Bruce Wayne">Bruce Wayne (Specialist)</option>
-            <option value="Peter Parker">Peter Parker (Service Desk)</option>
-            <option value="Sung Jinwoo">Sung Jinwoo (Specialist)</option>
-            <option value="Harry Potter">Harry Potter (Service Desk)</option>
-            <option value="Cheng Rathana">Cheng Rathana (Super Admin)</option>
+            <option v-if="specialistsList.length" disabled class="select-opt-header">── ⚙️ Specialists ──</option>
+            <option v-for="u in specialistsList" :key="u.id" :value="u.name">
+              {{ u.name }} (Specialist)
+            </option>
+
+            <option v-if="serviceDeskList.length" disabled class="select-opt-header">── 🎧 Service Desk ──</option>
+            <option v-for="u in serviceDeskList" :key="u.id" :value="u.name">
+              {{ u.name }} (Service Desk)
+            </option>
+
+            <option v-if="adminList.length" disabled class="select-opt-header">── 👑 Super Admins ──</option>
+            <option v-for="u in adminList" :key="u.id" :value="u.name">
+              {{ u.name }} (Super Admin)
+            </option>
+
+            <option v-if="otherStaffList.length" disabled class="select-opt-header">── 👤 Staff / Others ──</option>
+            <option v-for="u in otherStaffList" :key="u.id" :value="u.name">
+              {{ u.name }} ({{ u.department || 'Staff' }})
+            </option>
           </select>
         </div>
 
@@ -196,10 +210,16 @@ const {
   isDrawerOpen,
   closeTicketDrawer,
   currentUser,
+  users,
   saveDrawerTicketChanges,
   saveTicketSolution,
   t
 } = useStore();
+
+const specialistsList = computed(() => (users.value || []).filter(u => u.role === 'specialist'));
+const serviceDeskList = computed(() => (users.value || []).filter(u => u.role === 'service_desk'));
+const adminList = computed(() => (users.value || []).filter(u => u.role === 'super_admin'));
+const otherStaffList = computed(() => (users.value || []).filter(u => u.role === 'employee').slice(0, 30));
 
 const formStatus = ref('Open');
 const formPriority = ref('Medium');
