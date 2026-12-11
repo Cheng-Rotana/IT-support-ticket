@@ -122,6 +122,7 @@
 
 <script setup>
 import { useStore } from '@/composables/useStore.js';
+import { escapeCsvCell } from '@/utils/security.js';
 import AvatarImg from '@/components/common/AvatarImg.vue';
 
 const { tickets, openTicketDrawer, showToast, t } = useStore();
@@ -133,25 +134,27 @@ function handlePrint() {
 function handleExportCSV() {
   const headers = ['Ticket ID', 'Title', 'Category', 'Customer', 'Priority', 'Assigned To', 'Status', 'Resolution', 'Created At'];
   const rows = tickets.value.map(t => [
-    `"${t.id}"`,
-    `"${t.title.replace(/"/g, '""')}"`,
-    `"${t.category}"`,
-    `"${t.customer.replace(/"/g, '""')}"`,
-    `"${t.priority}"`,
-    `"${t.assignedTo}"`,
-    `"${t.status}"`,
-    `"${(t.solution || '').replace(/"/g, '""')}"`,
-    `"${t.createdAt}"`
+    escapeCsvCell(t.id),
+    escapeCsvCell(t.title),
+    escapeCsvCell(t.category),
+    escapeCsvCell(t.customer),
+    escapeCsvCell(t.priority),
+    escapeCsvCell(t.assignedTo),
+    escapeCsvCell(t.status),
+    escapeCsvCell(t.solution || ''),
+    escapeCsvCell(t.createdAt)
   ]);
 
-  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-  const encodedUri = encodeURI(csvContent);
+  const csvContent = [headers.map(escapeCsvCell).join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
+  link.setAttribute('href', url);
   link.setAttribute('download', `incident_report_${new Date().toISOString().slice(0, 10)}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
   showToast('Exported incident and error report to CSV');
 }
 </script>

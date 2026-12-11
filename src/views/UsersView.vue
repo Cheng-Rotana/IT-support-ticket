@@ -279,6 +279,62 @@
         </div>
       </div>
     </div>
+
+    <!-- Security Audit Log Card (Super Admin Only) -->
+    <div v-if="isSuperAdmin" class="dashboard-card" style="margin-top: 20px;">
+      <div class="users-meta-header">
+        <div>
+          <h3 class="card-title">🛡️ Security Audit Log</h3>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+            Real-time log of logins, lockouts, password changes, role promotions, and blocked unauthorized actions.
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button class="btn btn-outline btn-xs" @click="showAuditLog = !showAuditLog">
+            {{ showAuditLog ? 'Hide Log' : `Show Log (${securityLogs.length})` }}
+          </button>
+          <button
+            v-if="showAuditLog && securityLogs.length > 0"
+            class="btn btn-outline btn-xs text-danger"
+            @click="clearSecurityLogs"
+          >
+            Clear Log
+          </button>
+        </div>
+      </div>
+
+      <div v-if="showAuditLog">
+        <div v-if="securityLogs.length === 0" class="empty-users-state" style="padding: 24px;">
+          <p style="margin-bottom: 0;">No security events recorded yet.</p>
+        </div>
+        <div v-else class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Actor</th>
+                <th>Details</th>
+                <th>Severity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="log in securityLogs.slice(0, 50)" :key="log.id">
+                <td style="font-size: 0.78rem; color: var(--text-muted); white-space: nowrap;">{{ log.timestamp }}</td>
+                <td style="font-weight: 700; font-size: 0.8rem;">{{ log.type }}</td>
+                <td style="font-size: 0.82rem;">{{ log.actor }}</td>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">{{ log.detail }}</td>
+                <td>
+                  <span class="sec-severity-badge" :class="`sev-${log.severity}`">
+                    {{ log.severity.toUpperCase() }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -290,12 +346,16 @@ import AvatarImg from '@/components/common/AvatarImg.vue';
 
 const {
   users,
+  securityLogs,
   currentUser,
   openModal,
   deleteUser,
+  clearSecurityLogs,
   showToast,
   t
 } = useStore();
+
+const showAuditLog = ref(false);
 
 // Search, Filter & Pagination states
 const searchQuery = ref('');
@@ -689,4 +749,14 @@ function handleResetPassword(user) {
 .btn-promote-glow {
   box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
 }
+.sec-severity-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.sev-info { background: #eff6ff; color: #1d4ed8; }
+.sev-warning { background: #fffbeb; color: #b45309; }
+.sev-danger { background: #fef2f2; color: #b91c1c; }
 </style>

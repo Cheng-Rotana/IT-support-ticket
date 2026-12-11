@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import { onMounted, onUnmounted } from 'vue';
 import { useStore } from '@/composables/useStore.js';
 import Sidebar from '@/components/layout/Sidebar.vue';
 import Header from '@/components/layout/Header.vue';
@@ -63,7 +64,26 @@ import ChangePasswordModal from '@/components/modals/ChangePasswordModal.vue';
 import ResetPasswordModal from '@/components/modals/ResetPasswordModal.vue';
 import CustomizeModal from '@/components/modals/CustomizeModal.vue';
 
-const { activeView } = useStore();
+const { activeView, touchSession } = useStore();
+
+let lastTouch = 0;
+function handleUserActivity() {
+  const now = Date.now();
+  if (now - lastTouch > 30000) {
+    lastTouch = now;
+    touchSession();
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('click', handleUserActivity, { passive: true });
+  window.addEventListener('keydown', handleUserActivity, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener('click', handleUserActivity);
+  window.removeEventListener('keydown', handleUserActivity);
+});
 </script>
 
 <style>

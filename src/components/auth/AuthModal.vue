@@ -169,6 +169,19 @@
                   </svg>
                 </button>
               </div>
+              <div v-if="regPassword" class="pwd-strength-wrap">
+                <div class="pwd-strength-bars">
+                  <span
+                    v-for="n in 4"
+                    :key="n"
+                    class="pwd-bar"
+                    :style="{ background: n <= pwdStrength.score ? pwdStrength.color : 'var(--border-color)' }"
+                  ></span>
+                </div>
+                <span class="pwd-strength-label" :style="{ color: pwdStrength.color }">
+                  {{ pwdStrength.label }}
+                </span>
+              </div>
             </div>
 
             <div class="role-notice-box">
@@ -194,15 +207,16 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
         </svg>
-        <span>Enterprise Security &amp; Role-Based Access Control Active</span>
+        <span>SHA-256 Auth &amp; Role-Based Access Control Active</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useStore } from '@/composables/useStore.js';
+import { evaluatePasswordStrength } from '@/utils/security.js';
 
 const {
   activeModal,
@@ -227,6 +241,7 @@ const regEmail = ref('');
 const regDepartment = ref('Operations & Staff');
 const regPassword = ref('');
 const showRegPassword = ref(false);
+const pwdStrength = computed(() => evaluatePasswordStrength(regPassword.value));
 
 const errorMessage = ref('');
 const isSubmitting = ref(false);
@@ -558,5 +573,29 @@ function handleForgotPassword() {
 
 .auth-form .form-group {
   margin-bottom: 14px;
+}
+
+.pwd-strength-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pwd-strength-bars {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.pwd-bar {
+  height: 4px;
+  flex: 1;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+.pwd-strength-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 58px;
+  text-align: right;
 }
 </style>

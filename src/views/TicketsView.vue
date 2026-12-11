@@ -75,11 +75,32 @@
             <option value="Medium">Medium</option>
             <option value="Low">Low</option>
           </select>
+
+          <div class="view-mode-switch" role="group" aria-label="Ticket view mode">
+            <button
+              type="button"
+              class="view-mode-btn"
+              :class="{ active: viewMode === 'table' }"
+              @click="viewMode = 'table'"
+              title="Table View"
+            >
+              📋 Table
+            </button>
+            <button
+              type="button"
+              class="view-mode-btn"
+              :class="{ active: viewMode === 'kanban' }"
+              @click="viewMode = 'kanban'"
+              title="Kanban Board View"
+            >
+              🗂️ Kanban
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Full Ticket Table -->
-      <div class="table-responsive">
+      <div v-if="viewMode === 'table'" class="table-responsive">
         <table class="data-table">
           <thead>
             <tr>
@@ -159,6 +180,56 @@
         </table>
       </div>
 
+      <!-- Kanban Board View -->
+      <div v-else class="kanban-board">
+        <div
+          v-for="col in kanbanColumns"
+          :key="col.status"
+          class="kanban-col"
+          :class="{ 'drag-over': dragOverCol === col.status }"
+          @dragover.prevent="dragOverCol = col.status"
+          @dragleave="dragOverCol = null"
+          @drop="handleDrop($event, col.status)"
+        >
+          <div class="kanban-col-header">
+            <span class="kanban-col-title">{{ col.icon }} {{ col.status }}</span>
+            <span class="kanban-col-count">{{ ticketsByStatus(col.status).length }}</span>
+          </div>
+
+          <div class="kanban-cards">
+            <div
+              v-for="ticket in ticketsByStatus(col.status)"
+              :key="ticket.id"
+              class="kanban-card"
+              :draggable="canMoveTickets"
+              @dragstart="handleDragStart($event, ticket.id)"
+              @click="openTicketDrawer(ticket.id)"
+            >
+              <div class="kanban-card-top">
+                <span class="kanban-ticket-id">{{ ticket.id }}</span>
+                <span class="badge" :class="`badge-priority-${(ticket.priority || 'medium').toLowerCase()}`">
+                  {{ ticket.priority }}
+                </span>
+              </div>
+              <div class="kanban-card-title">{{ ticket.title }}</div>
+              <div class="kanban-card-meta">
+                <span class="badge" :class="`badge-cat-${(ticket.category || 'computer').toLowerCase()}`">
+                  {{ ticket.category }}
+                </span>
+                <span class="kanban-assignee">
+                  <AvatarImg :name="ticket.assignedTo" customClass="agent-avatar" />
+                  <span>{{ ticket.assignedTo }}</span>
+                </span>
+              </div>
+            </div>
+
+            <div v-if="ticketsByStatus(col.status).length === 0" class="kanban-empty">
+              No tickets
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; font-size: 0.82rem; color: var(--text-muted);">
         <span>Showing <strong>{{ filteredTickets.length }}</strong> tickets</span>
         <span>Click any ticket row to view root cause, update details, or record solutions.</span>
@@ -168,6 +239,7 @@
 </template>
 
 <script setup>
+import { ref, computed } from 'vue';
 import { useStore } from '@/composables/useStore.js';
 import AvatarImg from '@/components/common/AvatarImg.vue';
 
@@ -177,10 +249,45 @@ const {
   selectedPriority,
   searchQuery,
   filteredTickets,
+  currentUser,
   openTicketDrawer,
+  updateTicketStatus,
   openModal,
   t
 } = useStore();
+
+const viewMode = ref('table');
+const draggedTicketId = ref(null);
+const dragOverCol = ref(null);
+
+const canMoveTickets = computed(() => currentUser.value && currentUser.value.role !== 'employee');
+
+const kanbanColumns = [
+  { status: 'Open', icon: '🟡' },
+  { status: 'In Progress', icon: '🔵' },
+  { status: 'Escalated', icon: '🔴' },
+  { status: 'Resolved', icon: '🟢' },
+  { status: 'Closed', icon: '⚫' }
+];
+
+function ticketsByStatus(status) {
+  return filteredTickets.value.filter(
+    tkt => (tkt.status || 'Open').toLowerCase() === status.toLowerCase()
+  );
+}
+
+function handleDragStart(event, ticketId) {
+  if (!canMoveTickets.value) return;
+  draggedTicketId.value = ticketId;
+  event.dataTransfer.effectAllowed = 'move';
+}
+
+function handleDrop(event, targetStatus) {
+  dragOverCol.value = null;
+  if (!draggedTicketId.value || !canMoveTickets.value) return;
+  updateTicketStatus(draggedTicketId.value, targetStatus);
+  draggedTicketId.value = null;
+}
 
 function resetFilters() {
   selectedCategory.value = 'all';
@@ -189,3 +296,147 @@ function resetFilters() {
   searchQuery.value = '';
 }
 </script>
+
+<style scoped>
+.view-mode-switch {
+  display: inline-flex;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.view-mode-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+}
+
+.kanban-col {
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.kanban-col.drag-over {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.kanban-col-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.kanban-col-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.kanban-col-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.kanban-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.kanban-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.kanban-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.kanban-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.kanban-ticket-id {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.kanban-card-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+
+.kanban-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.kanban-assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.kanban-empty {
+  text-align: center;
+  padding: 24px 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
+}
+</style>

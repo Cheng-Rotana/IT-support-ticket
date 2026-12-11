@@ -23,7 +23,11 @@
           </select>
         </div>
 
-        <div class="form-group" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+        <div
+          v-if="currentUser?.role === 'super_admin'"
+          class="form-group"
+          style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);"
+        >
           <button
             type="button"
             class="btn btn-outline"
@@ -54,6 +58,7 @@ const {
   applyTheme,
   applyLanguage,
   resetAllData,
+  currentUser,
   t
 } = useStore();
 

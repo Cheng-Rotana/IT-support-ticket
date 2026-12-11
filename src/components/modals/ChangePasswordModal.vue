@@ -34,6 +34,19 @@
               placeholder="Minimum 6 characters"
               minlength="6"
             />
+            <div v-if="newPassword" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+              <div style="display:flex;gap:4px;flex:1;">
+                <span
+                  v-for="n in 4"
+                  :key="n"
+                  style="height:4px;flex:1;border-radius:4px;transition:background 0.2s;"
+                  :style="{ background: n <= pwdStrength.score ? pwdStrength.color : 'var(--border-color)' }"
+                ></span>
+              </div>
+              <span style="font-size:0.72rem;font-weight:700;" :style="{ color: pwdStrength.color }">
+                {{ pwdStrength.label }}
+              </span>
+            </div>
           </div>
           <div class="form-group" style="margin-bottom: 6px;">
             <label class="form-label">Confirm New Password *</label>
@@ -45,6 +58,19 @@
               placeholder="Re-type new password"
               minlength="6"
             />
+            <div v-if="newPassword" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+              <div style="display:flex;gap:4px;flex:1;">
+                <span
+                  v-for="n in 4"
+                  :key="n"
+                  style="height:4px;flex:1;border-radius:4px;transition:background 0.2s;"
+                  :style="{ background: n <= pwdStrength.score ? pwdStrength.color : 'var(--border-color)' }"
+                ></span>
+              </div>
+              <span style="font-size:0.72rem;font-weight:700;" :style="{ color: pwdStrength.color }">
+                {{ pwdStrength.label }}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -58,14 +84,16 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useStore } from '@/composables/useStore.js';
+import { evaluatePasswordStrength } from '@/utils/security.js';
 
 const { activeModal, closeModal, changePassword, showToast, t } = useStore();
 
 const currentPassword = ref('');
 const newPassword = ref('');
 const confirmPassword = ref('');
+const pwdStrength = computed(() => evaluatePasswordStrength(newPassword.value));
 
 watch(
   () => activeModal.value,
