@@ -1,5 +1,5 @@
 <template>
-  <div v-if="activeModal === 'auth'" class="modal-overlay active" style="z-index: 9999;">
+  <div v-if="activeModal === 'auth'" class="modal-overlay auth-overlay active" style="z-index: 9999;">
     <div class="auth-dialog">
       <!-- Close button (only when already logged in) -->
       <button
@@ -311,10 +311,21 @@ function handleForgotPassword() {
   border-radius: 20px;
   width: 100%;
   max-width: 420px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--border-color);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   position: relative;
   animation: modalIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.auth-dialog::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes modalIn {

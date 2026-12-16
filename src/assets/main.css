@@ -1879,9 +1879,13 @@ body.slow-network .img-progressive:not(.loaded) {
   backdrop-filter: blur(8px);
   z-index: 99999;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   animation: fadeIn 0.25s ease;
 }
 
